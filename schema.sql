@@ -103,3 +103,50 @@ CREATE TABLE IF NOT EXISTS daily_summaries (
 CREATE INDEX IF NOT EXISTS idx_locations_timestamp ON locations(timestamp);
 CREATE INDEX IF NOT EXISTS idx_visits_arrived ON visits_v2(arrived_at);
 CREATE INDEX IF NOT EXISTS idx_visits_place ON visits_v2(place_id);
+
+-- Oura ring sleep data cache
+CREATE TABLE IF NOT EXISTS oura_sleep_cache (
+    date TEXT PRIMARY KEY,
+    bedtime_start TEXT,
+    bedtime_end TEXT,
+    duration_minutes INTEGER,
+    sleep_score INTEGER,
+    readiness_score INTEGER,
+    deep_sleep_minutes INTEGER,
+    rem_sleep_minutes INTEGER,
+    light_sleep_minutes INTEGER,
+    awake_minutes INTEGER,
+    hr_average REAL,
+    hr_lowest INTEGER,
+    hrv_average REAL,
+    raw_json TEXT,
+    synced_at TEXT
+);
+
+-- Learned rules for activity classification
+CREATE TABLE IF NOT EXISTS learned_rules (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    rule_type TEXT NOT NULL,
+    place_id INTEGER,
+    time_pattern TEXT,
+    activity_type TEXT NOT NULL,
+    confidence REAL DEFAULT 1.0,
+    created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (place_id) REFERENCES places(id)
+);
+
+-- Discovered location clusters
+CREATE TABLE IF NOT EXISTS discovered_clusters (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    center_lat REAL NOT NULL,
+    center_lon REAL NOT NULL,
+    visit_count INTEGER DEFAULT 1,
+    suggested_name TEXT,
+    category_guess TEXT,
+    is_dismissed INTEGER DEFAULT 0,
+    promoted_to_place_id INTEGER,
+    created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (promoted_to_place_id) REFERENCES places(id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_oura_date ON oura_sleep_cache(date);
