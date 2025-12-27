@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LifeTrack</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <div class="logo-icon">&#128205;</div>
+                <h1>LifeTrack</h1>
+            </div>
+            <div class="header-actions">
+                <button class="logout-btn" onclick="location.href='/logout'">Sign out</button>
+            </div>
+        </header>
+
+        <!-- NOW: Current Status -->
+        <div class="hero-featured">
+            <div class="status-badge">
+                <span class="status-indicator" id="status-dot"></span>
+                <span class="status-text">Live</span>
+            </div>
+            <div class="featured-location" id="lt-location">--</div>
+            <div class="featured-meta">
+                <span id="lt-duration">--</span>
+                <span class="sep"></span>
+                <span id="lt-motion">--</span>
+            </div>
+            <div id="lt-next-event" style="margin-top:16px;padding:12px 20px;background:rgba(99,102,241,0.1);border-radius:12px;font-size:0.9rem;color:var(--text-secondary);display:none">
+                <span style="color:var(--accent-primary);font-weight:600">Next:</span> <span id="lt-next-event-text"></span>
+            </div>
+        </div>
+
+        <!-- TODAY: Timeline + Stats -->
+        <div class="card">
+            <div class="card-header">
+                <span class="card-title"><span class="card-icon blue">&#128197;</span> Today</span>
+                <div class="date-nav">
+                    <button onclick="changeDate(-1)">&lt;</button>
+                    <span id="current-date">Today</span>
+                    <button onclick="changeDate(1)">&gt;</button>
+                </div>
+            </div>
+            <div class="timeline-24h" id="timeline-bar">
+                <div style="padding:16px;color:var(--text-muted);font-size:0.85rem">Loading...</div>
+            </div>
+            <div class="timeline-hours">
+                <span>12a</span><span>6a</span><span>12p</span><span>6p</span><span>12a</span>
+            </div>
+            <div class="timeline-summary" id="timeline-summary"></div>
+
+            <!-- Key Stats Row -->
+            <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:16px;padding-top:16px;border-top:1px solid var(--border-subtle)">
+                <div style="text-align:center">
+                    <div style="font-size:1.3rem;font-weight:700;color:var(--text-primary)" id="stat-sleep">--</div>
+                    <div style="font-size:0.7rem;color:var(--text-muted)">Sleep</div>
+                </div>
+                <div style="text-align:center">
+                    <div style="font-size:1.3rem;font-weight:700;color:var(--accent-warning)" id="stat-work">--</div>
+                    <div style="font-size:0.7rem;color:var(--text-muted)">Work</div>
+                </div>
+                <div style="text-align:center">
+                    <div style="font-size:1.3rem;font-weight:700;color:var(--accent-success)" id="stat-home">--</div>
+                    <div style="font-size:0.7rem;color:var(--text-muted)">Home</div>
+                </div>
+                <div style="text-align:center">
+                    <div style="font-size:1.3rem;font-weight:700;color:var(--accent-primary)" id="stat-score">--</div>
+                    <div style="font-size:0.7rem;color:var(--text-muted)">Score</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- WEEK: Goals Progress -->
+        <div class="card">
+            <div class="card-header">
+                <span class="card-title"><span class="card-icon green">&#127919;</span> This Week</span>
+                <button class="btn sm" onclick="syncAll()">Sync</button>
+            </div>
+            <div class="goals-list" id="goals-list">
+                <div style="color:var(--text-muted);font-size:0.85rem">Loading...</div>
+            </div>
+        </div>
+
+        <!-- INSIGHT: One Quick Recommendation -->
+        <div class="card accent" id="insight-card">
+            <div style="display:flex;gap:12px;align-items:flex-start">
+                <div style="font-size:1.5rem">&#128161;</div>
+                <div>
+                    <div style="font-weight:600;color:var(--text-primary);margin-bottom:4px" id="insight-title">Loading...</div>
+                    <div style="font-size:0.85rem;color:var(--text-secondary)" id="insight-text"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Map (smaller) -->
+        <div id="map" style="height:200px"></div>
+
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+
+    <!-- Keep modal for future use but hidden -->
+    <div class="modal-overlay" id="modal-overlay" style="display:none">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title" id="modal-title">Edit</h3>
+                <button class="modal-close" onclick="Modal.close()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <input type="text" class="input-field" id="modal-input" placeholder="">
+            </div>
+            <div class="modal-footer">
+                <button class="btn" onclick="Modal.close()">Cancel</button>
+                <button class="btn primary" onclick="Modal.save()">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
